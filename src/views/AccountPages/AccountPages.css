@@ -1,0 +1,608 @@
+/* Collector profile and wallet management */
+.account-layout {
+  display: grid;
+  grid-template-columns: 250px minmax(0, 1fr);
+  gap: 26px;
+  padding-top: 24px;
+  align-items: start;
+  min-height: calc(100vh - 90px);
+}
+.account-sidebar {
+  background: #2a1a13;
+  color: #e9dfd5;
+  padding: 13px 0 11px;
+  align-self: start;
+}
+.sidebar-title {
+  padding: 0 12px 7px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.sidebar-title h2 {
+  font-size: 13px;
+  margin: 0;
+}
+.sidebar-mobile-toggle {
+  display: none;
+}
+.account-sidebar nav {
+  display: grid;
+}
+.account-sidebar nav a,
+.account-logout {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 34px;
+  padding: 7px 12px;
+  color: var(--amber);
+  font-size: 11px;
+  border-left: 4px solid transparent;
+}
+.account-sidebar nav a svg,
+.account-logout svg {
+  color: #c79b60;
+}
+.account-sidebar nav a:hover,
+.account-sidebar nav a.account-nav-active {
+  background: #1b100b;
+  border-left-color: var(--amber);
+}
+.account-logout {
+  border: 0;
+  border-top: 1px solid #68442a;
+  background: none;
+  width: 100%;
+  margin-top: 4px;
+  text-align: left;
+}
+.account-content {
+  min-width: 0;
+}
+.profile-form h1,
+.wallets-page h1 {
+  font-size: 13px;
+  margin: 0 0 25px;
+}
+.profile-fields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px 22px;
+  align-items: end;
+}
+.account-field {
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+  color: #e5dbd2;
+  font-size: 11px;
+}
+.account-field > span b {
+  color: #eb8554;
+  margin-left: 2px;
+}
+.account-field input,
+.account-field select {
+  width: 100%;
+  height: 31px;
+  background: #140d09;
+  border: 1px solid #462c1e;
+  border-radius: 2px;
+  color: #eee7e0;
+  padding: 0 9px;
+  font-size: 10px;
+  min-width: 0;
+}
+.account-field input::placeholder {
+  color: #a38766;
+}
+.account-field select {
+  color: #c8a77e;
+}
+.ens-input {
+  display: grid;
+  grid-template-columns: 60px 1fr;
+  min-width: 0;
+}
+.ens-input select {
+  height: 31px;
+  background: #140d09;
+  border: 1px solid #462c1e;
+  color: #eee7e0;
+  padding: 0 6px;
+  font-size: 10px;
+}
+.ens-input input {
+  border-left: 0;
+}
+.avatar-row {
+  min-height: 48px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  color: #e5dbd2;
+  font-size: 10px;
+}
+.avatar-row > strong {
+  font-weight: 400;
+  margin-right: 2px;
+}
+.avatar-preview {
+  width: 35px;
+  height: 35px;
+  border-radius: 50%;
+  background: #39241a;
+  color: #d0a16a;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+}
+.avatar-preview img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.avatar-upload {
+  position: relative;
+  overflow: hidden;
+  background: var(--amber);
+  color: #1a100b;
+  border-radius: 3px;
+  padding: 7px 12px;
+  font-size: 9px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.avatar-upload input {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+.avatar-remove {
+  border: 0;
+  background: none;
+  color: #e1d7ce;
+  font-size: 9px;
+  padding: 7px;
+}
+.password-section {
+  margin-top: 20px;
+}
+.password-section h2 {
+  font-size: 12px;
+  margin: 0 0 14px;
+}
+.password-fields {
+  display: grid;
+  grid-template-columns: minmax(0, 315px);
+  gap: 16px;
+}
+.account-password {
+  position: relative;
+}
+.account-password input {
+  padding-right: 34px;
+}
+.account-password > span {
+  position: absolute;
+  right: 10px;
+  top: 7px;
+  color: #c79b60;
+  font-size: 11px;
+}
+.account-submit {
+  min-width: 98px;
+  min-height: 34px;
+  padding: 0 14px;
+  margin-top: 20px;
+  background: var(--amber);
+  color: #1a100b;
+  border: 0;
+  border-radius: 3px;
+  font-size: 10px;
+  font-weight: 700;
+}
+.account-submit:disabled {
+  opacity: 0.65;
+}
+.account-success,
+.form-error {
+  font-size: 10px;
+  line-height: 1.5;
+}
+.account-success {
+  color: #b9d9a9;
+}
+.form-error {
+  color: #ef9c87;
+}
+.account-skeleton {
+  height: 480px;
+}
+.account-error {
+  padding: 30px;
+  background: #21140f;
+}
+.account-error h1 {
+  font-size: 15px;
+}
+.account-error button {
+  background: var(--amber);
+  border: 0;
+  border-radius: 3px;
+  padding: 8px 12px;
+}
+.wallets-page h1 {
+  margin: 0 0 5px;
+}
+.wallet-section-heading {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 18px;
+}
+.wallet-section-heading p {
+  font-size: 10px;
+  color: #c0a27e;
+  margin: 0;
+  line-height: 1.5;
+}
+.wallet-section-heading > button,
+.secondary-actions > button {
+  border: 0;
+  background: none;
+  color: var(--amber);
+  font-size: 11px;
+}
+.wallet-fields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px 22px;
+  align-items: end;
+}
+.wallet-form-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.wallet-form-actions .account-submit {
+  margin-top: 20px;
+}
+.secondary-heading {
+  margin-top: 38px;
+  margin-bottom: 14px;
+  align-items: center;
+}
+.secondary-heading h2 {
+  font-size: 12px;
+  margin: 0 0 5px;
+}
+.secondary-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.secondary-actions label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 10px;
+  color: #d7ccc2;
+  white-space: nowrap;
+}
+.secondary-actions input {
+  accent-color: var(--amber);
+}
+.saved-wallet {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  background: #21140f;
+  border: 1px solid #4a3021;
+  padding: 12px;
+  margin-bottom: 10px;
+  font-size: 10px;
+}
+.saved-wallet > div {
+  display: grid;
+  gap: 5px;
+  min-width: 0;
+}
+.saved-wallet span {
+  color: var(--muted);
+}
+.saved-wallet code {
+  color: var(--amber);
+  font-size: 9px;
+  overflow-wrap: anywhere;
+}
+.wallet-badge {
+  white-space: nowrap;
+  background: #3a2416;
+  padding: 5px 8px;
+  border-radius: 3px;
+}
+.profile-form > .account-submit {
+  margin-top: 20px;
+}
+@media (max-width: 900px) {
+  .account-layout {
+    grid-template-columns: 205px minmax(0, 1fr);
+    gap: 20px;
+  }
+  .profile-fields,
+  .wallet-fields {
+    gap: 16px;
+  }
+  .account-field {
+    font-size: 10px;
+  }
+}
+@media (max-width: 700px) {
+  .account-layout {
+    display: block;
+    padding-top: 15px;
+  }
+  .account-sidebar {
+    margin-bottom: 18px;
+    padding: 10px 0;
+  }
+  .sidebar-title {
+    padding-inline: 13px;
+  }
+  .sidebar-title h2 {
+    font-size: 12px;
+  }
+  .sidebar-mobile-toggle {
+    display: grid;
+    place-items: center;
+    background: transparent;
+    border: 0;
+    color: var(--amber);
+  }
+  .account-sidebar nav {
+    display: none;
+  }
+  .account-sidebar.sidebar-open nav {
+    display: grid;
+  }
+  .account-sidebar nav a {
+    min-height: 35px;
+  }
+  .account-logout {
+    min-height: 34px;
+  }
+  .account-content {
+    padding-bottom: 32px;
+  }
+  .profile-form h1,
+  .wallets-page h1 {
+    font-size: 13px;
+    margin-bottom: 18px;
+  }
+  .profile-fields,
+  .wallet-fields {
+    grid-template-columns: 1fr;
+    gap: 15px;
+  }
+  .account-field {
+    font-size: 10px;
+  }
+  .avatar-row {
+    grid-column: 1;
+    justify-content: flex-start;
+  }
+  .password-section {
+    margin-top: 22px;
+  }
+  .password-fields {
+    grid-template-columns: 1fr;
+    gap: 14px;
+  }
+  .wallet-section-heading {
+    align-items: flex-start;
+  }
+  .wallet-section-heading p {
+    font-size: 9px;
+  }
+  .secondary-heading {
+    align-items: flex-start;
+    flex-direction: column;
+    margin-top: 28px;
+  }
+  .secondary-actions {
+    width: 100%;
+    justify-content: space-between;
+  }
+  .saved-wallet {
+    font-size: 9px;
+  }
+}
+
+.account-desktop-header,
+.account-password > button {
+  display: none;
+}
+.account-original-header {
+  display: contents;
+}
+
+@media (width > 700px) {
+  .collector-account .account-desktop-header {
+    display: contents;
+  }
+  .collector-account .account-original-header {
+    display: none;
+  }
+  .collector-account .account-layout {
+    grid-template-columns: clamp(200px, 25.84%, 310px) minmax(0, 1fr);
+    gap: 28px;
+    padding-block: 32px 54px;
+  }
+  .collector-account .account-sidebar {
+    background: var(--surface-card);
+    padding-block: 14px 0;
+  }
+  .collector-account .sidebar-title h2 {
+    font-size: 18px;
+  }
+  .collector-account .account-sidebar nav a,
+  .collector-account .account-logout {
+    min-height: 45px;
+    font-size: 15px;
+  }
+  .collector-account .account-sidebar nav a.account-nav-active {
+    background: transparent;
+  }
+  .collector-account .account-logout {
+    margin: 0;
+    padding-inline-start: 16px;
+    font-weight: 700;
+  }
+  .collector-account .profile-form h1 {
+    font-size: 16px;
+    margin-bottom: 32px;
+  }
+  .collector-account .profile-fields {
+    gap: 28px;
+  }
+  .collector-account .account-field,
+  .collector-account .avatar-row {
+    font-size: 15px;
+  }
+  .collector-account .account-field {
+    gap: 12px;
+  }
+  .collector-account .account-field input,
+  .collector-account .account-field select {
+    height: 40px;
+    border: 1px solid #3f2319;
+    border-radius: 3px;
+    background: transparent;
+    font-size: 14px;
+  }
+  .collector-account .ens-input {
+    grid-template-columns: 78px minmax(0, 1fr);
+    gap: 10px;
+  }
+  .collector-account .avatar-row > strong {
+    flex-basis: 100%;
+  }
+  .collector-account .avatar-preview {
+    width: 50px;
+    height: 50px;
+    margin-right: 14px;
+  }
+  .collector-account .avatar-upload,
+  .collector-account .avatar-remove {
+    font-size: 14px;
+    padding: 10px 15px;
+  }
+  .collector-account .avatar-upload {
+    background: var(--primary);
+  }
+  .collector-account .password-section {
+    margin-top: 28px;
+  }
+  .collector-account .password-section h2 {
+    margin-bottom: 18px;
+    font-size: 16px;
+  }
+  .collector-account .password-fields {
+    grid-template-columns: minmax(0, calc((100% - 28px) / 2));
+    gap: 20px;
+  }
+  .collector-account .account-password > span {
+    display: none;
+  }
+  .collector-account .account-password > button {
+    position: absolute;
+    inset: 0 8px 0 auto;
+    display: grid;
+    place-items: center;
+    width: 36px;
+    color: #b39463;
+  }
+  .collector-account .account-submit {
+    min-width: 130px;
+    min-height: 40px;
+    margin-top: 32px;
+    background: var(--primary);
+    font-size: 14px;
+  }
+}
+
+.wallet-add-primary {
+  display: none;
+}
+
+@media (width > 700px) {
+  .wallets-page h1,
+  .wallets-page h2 {
+    font-size: 16px;
+    line-height: 20px;
+  }
+  .wallets-page .wallet-section-heading p {
+    color: var(--text-secondary);
+    font-size: 14px;
+  }
+  .wallets-page .wallet-section-heading {
+    margin-bottom: 32px;
+  }
+  .wallets-page .wallet-section-heading > button,
+  .wallets-page .secondary-actions > button,
+  .wallet-add-primary {
+    color: var(--primary);
+    font-size: 16px;
+    font-weight: 700;
+  }
+  .wallet-add-primary {
+    display: inline-block;
+  }
+  .wallets-page .wallet-fields {
+    gap: 28px;
+  }
+  .wallets-page .account-field {
+    gap: 0;
+  }
+  .wallets-page .account-field:has(input[placeholder="ENS ou carteira secundária (opcional)"]) > span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    clip-path: inset(50%);
+    overflow: hidden;
+    white-space: nowrap;
+  }
+  .wallets-page .account-field input::placeholder,
+  .wallets-page .account-field select:invalid {
+    color: #b39463;
+  }
+  .wallets-page .wallet-form-actions .account-submit {
+    margin-top: 32px;
+    padding-inline: 18px;
+    white-space: nowrap;
+  }
+  .wallets-page .secondary-heading {
+    align-items: flex-start;
+    flex-wrap: wrap;
+    margin-top: 30px;
+  }
+  .wallets-page .secondary-actions label {
+    font-size: 14px;
+  }
+  .wallets-page .secondary-actions input {
+    appearance: none;
+    width: 16px;
+    height: 16px;
+    border: 1px solid var(--primary);
+    border-radius: 50%;
+  }
+  .wallets-page .secondary-actions input:checked {
+    background: radial-gradient(circle, var(--primary) 0 4px, transparent 4px);
+  }
+}
