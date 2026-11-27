@@ -1,12 +1,8 @@
-import { createRootRoute, createRoute, Outlet, redirect } from '@tanstack/react-router'
+import { createRootRoute, createRoute, Outlet, lazyRouteComponent, redirect } from '@tanstack/react-router'
 import { getSession } from '../lib/api'
+import { LoginPage } from '../views/LoginPage/LoginPage'
 import { HomePage } from '../views/HomePage/HomePage'
 import { NftDetailsPage } from '../views/NftDetailsPage/NftDetailsPage'
-import { CartPage } from '../views/CartPage/CartPage'
-import { OrderConfirmationPage } from '../views/OrderConfirmationPage/OrderConfirmationPage'
-import { LoginPage } from '../views/LoginPage/LoginPage'
-import { ProfilePage, WalletsPage } from '../views/AccountPages/AccountPages'
-import { PaymentPage } from '../views/PaymentPage/PaymentPage'
 
 const rootRoute = createRootRoute({ component: () => <Outlet /> })
 const homeRoute = createRoute({
@@ -45,31 +41,31 @@ const paymentRoute = createRoute({
     }
     return { session }
   },
-  component: PaymentPage,
+  component: lazyRouteComponent(() => import('../views/PaymentPage/PaymentPage'), 'PaymentPage'),
 })
 
 const profileRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: '/profile',
-  component: ProfilePage,
+  component: lazyRouteComponent(() => import('../views/AccountPages/AccountPages'), 'ProfilePage'),
 })
 
 const walletsRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: '/wallets',
-  component: WalletsPage,
+  component: lazyRouteComponent(() => import('../views/AccountPages/AccountPages'), 'WalletsPage'),
 })
 
 const cartRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: '/cart',
-  component: CartPage,
+  component: lazyRouteComponent(() => import('../views/CartPage/CartPage'), 'CartPage'),
 })
 
 const orderConfirmationRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: '/orders/$orderId/confirmation',
-  component: OrderConfirmationPage,
+  component: lazyRouteComponent(() => import('../views/OrderConfirmationPage/OrderConfirmationPage'), 'OrderConfirmationPage'),
 })
 
 const nftDetailsRoute = createRoute({

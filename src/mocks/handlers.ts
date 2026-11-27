@@ -3,7 +3,7 @@ import { http, HttpResponse, delay } from 'msw'
 import type { CollectorProfile, CollectorWallet, CreateOrderInput, MockSession, Nft, OrderReceipt, WalletInput } from '../lib/api'
 
 const items: Nft[] = [
-  { id: 'emerald-ape-042', name: 'Emerald Ape #042', artist: 'Studio Kurio', price: '1.19', image: '/images/emerald-ape.png', category: 'Arte digital', network: 'Ethereum', featured: true, tokenId: '0042', collection: 'Kurio Apes', description: 'Um colecionável digital finalizado à mão da coleção Kurio Editions, verificado na Ethereum, com arte desbloqueável e acesso para colecionadores.',
+  { id: 'emerald-ape-042', name: 'Emerald Ape #042', artist: 'Studio Kurio', price: '1.19', image: '/images/emerald-ape.webp', category: 'Arte digital', network: 'Ethereum', featured: true, tokenId: '0042', collection: 'Kurio Apes', description: 'Um colecionável digital finalizado à mão da coleção Kurio Editions, verificado na Ethereum, com arte desbloqueável e acesso para colecionadores.',
     detailsDescription: [
       'Emerald Ape #042 é uma obra digital 1/50 finalizada à mão da coleção Kurio Editions. Cada atributo fica armazenado nos metadados do token e verificado na Ethereum. A obra explora identidade, movimento e luz em um mundo digital sem fronteiras.',
       'A propriedade inclui a arte em alta resolução, lançamentos exclusivos para colecionadores e um registro permanente de procedência registrada na rede. Nova Sato recebe 5% de direitos autorais nas vendas secundárias, apoiando novos trabalhos e lançamentos da comunidade.',
@@ -99,7 +99,7 @@ const confirmedOrder: OrderReceipt = {
   networkFee: '0.016',
   total: '26.846',
   items: [
-    { name: 'Emerald Ape #042', tokenId: '0042', image: '/images/emerald-ape.png', quantity: 2, unitPrice: '1.19', subtotal: '2.38' },
+    { name: 'Emerald Ape #042', tokenId: '0042', image: '/images/emerald-ape.webp', quantity: 2, unitPrice: '1.19', subtotal: '2.38' },
     { name: 'Violet Nomad #314', tokenId: '0314', image: '/images/sage-nomad.png', quantity: 6, unitPrice: '1.39', subtotal: '8.34' },
     { name: 'Ivory Baron #088', tokenId: '0088', image: '/images/neon-vessel.png', quantity: 9, unitPrice: '1.79', subtotal: '16.11' },
   ],
@@ -220,12 +220,16 @@ export const handlers = [
   }),
   http.post('/api/demo/scenario', async ({ request }) => {
     const action = await request.json() as {
+      catalogDelayMs?: number
       favoriteFailure?: boolean
       order?: OrderScenario
       nft?: { id: string; price: string; available: boolean }
       resolve?: { id: string; status: 'confirmed' | 'rejected' }
       disconnect?: boolean
       reset?: boolean
+    }
+    if (action.catalogDelayMs !== undefined && (!Number.isInteger(action.catalogDelayMs) || action.catalogDelayMs < 0 || action.catalogDelayMs > 10_000)) {
+      return HttpResponse.json(null, { status: 400 })
     }
     if (action.reset) {
       for (const key of Object.keys(localStorage)) {
@@ -236,6 +240,7 @@ export const handlers = [
       disconnectMarketClients()
     }
     if (typeof action.favoriteFailure === 'boolean') localStorage.setItem('kurio-favorite-failure', String(action.favoriteFailure))
+    if (action.catalogDelayMs !== undefined) localStorage.setItem('kurio-catalog-delay-ms', String(action.catalogDelayMs))
     if (action.order) localStorage.setItem(orderScenarioKey, action.order)
     if (action.nft) {
       const { id, price, available } = action.nft
@@ -405,7 +410,8 @@ export const handlers = [
     return HttpResponse.json(makeCartResponse())
   }),
   http.get('/api/nfts/:id', async ({ params }) => {
-    await delay(240)
+    const latency = Number(localStorage.getItem('kurio-catalog-delay-ms'))
+    if (latency > 0) await delay(latency)
     const nft = items.find((item) => item.id === params.id)
     if (!nft) return HttpResponse.json({ message: 'NFT não encontrado' }, { status: 404 })
     return HttpResponse.json(nft)
@@ -422,7 +428,8 @@ export const handlers = [
     return HttpResponse.json(makeCartResponse(), { status: 201 })
   }),
   http.get('/api/nfts', async ({ request }) => {
-    await delay(360)
+    const latency = Number(localStorage.getItem('kurio-catalog-delay-ms'))
+    if (latency > 0) await delay(latency)
     const params = new URL(request.url).searchParams
     if (!params.size) return HttpResponse.json({ items })
     const query = (params.get('q') ?? '').trim().toLocaleLowerCase('pt-BR')

@@ -111,7 +111,7 @@ export function HomePage() {
             <a className="primary-button" href="#mercado"><span className="desktop-hero-action">Explorar</span><span className="mobile-hero-action">Explorar</span><ArrowRight size={15} /></a>
             <div className="hero-dots" aria-hidden="true"><span className="selected" /><span /><span /></div>
           </div>
-          <div className="hero-art-wrap"><img className="hero-art" fetchPriority="high" src="/images/emerald-ape.png" alt="Macaco ilustrado com jaqueta verde e óculos dourados" /><img className="mobile-hero-preview" src="/images/cart-recommendations/violet-nomad-314.png" alt="" /><div className="hero-caption"><Sparkles size={14} /> Em destaque <span>01 / 03</span></div></div>
+          <div className="hero-art-wrap"><img className="hero-art" fetchPriority="high" src="/images/emerald-ape.webp" alt="Macaco ilustrado com jaqueta verde e óculos dourados" /><img className="mobile-hero-preview" src="/images/cart-recommendations/violet-nomad-314.png" alt="" /><div className="hero-caption"><Sparkles size={14} /> Em destaque <span>01 / 03</span></div></div>
         </section>
 
         <section className="market-section wrap" id="mercado">
@@ -170,7 +170,7 @@ export function HomePage() {
         </section>
 
         <section className="feature-row wrap" id="criadores">
-          <article className="feature-tile"><img src="/images/emerald-ape.png" alt="Personagem da coleção de edição limitada" /><div><h2>Lançamentos gênesis<br />de edição limitada</h2><p>Colecione edições escassas diretamente dos criadores da revelação.</p><a href="#mercado">Explorar <ArrowRight size={14} /></a></div></article>
+          <article className="feature-tile"><img src="/images/emerald-ape.webp" alt="Personagem da coleção de edição limitada" /><div><h2>Lançamentos gênesis<br />de edição limitada</h2><p>Colecione edições escassas diretamente dos criadores da revelação.</p><a href="#mercado">Explorar <ArrowRight size={14} /></a></div></article>
           <article className="feature-tile"><img src="/images/neon-vessel.png" alt="Personagem da coleção de arte digital" /><div><h2>Arte digital selecionada<br />e muito mais</h2><p>Explore novos artistas, coleções verificadas e obras digitais que definem o agora.</p><a href="#mercado">Explorar <ArrowRight size={14} /></a></div></article>
         </section>
 
