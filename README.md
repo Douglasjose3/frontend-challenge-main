@@ -260,3 +260,22 @@ Documente os contratos REST e eventos, a política de sessão, o estado do carri
 Disponibilize comandos para desenvolvimento com mocks, build, preview, verificação de tipos, lint, testes Playwright e auditoria Lighthouse.
 
 A entrega deve executar a partir de um checkout limpo, sem depender de serviços privados ou do backend de produção.
+
+## Executar a solução Kurio
+
+Use Node.js 22, npm e Chromium. As contas fictícias são `contato@kurio.test` e `criador@kurio.test`, ambas com senha `Kurio123!`.
+
+```bash
+npm ci
+cp .env.example .env
+npm run dev
+```
+
+- Build de demonstração e preview local: `VITE_USE_MOCKS=true npm run build` e `npm run preview`.
+- Tipos e lint: `npm run typecheck` e `npm run lint`.
+- Testes: `npx playwright install chromium` e `npm run test:e2e`. O relatório fica em `playwright-report/index.html`. As referências visuais incluídas foram registradas no macOS.
+- Lighthouse: com o Chrome instalado, execute `npm run audit`. Os relatórios HTML/JSON e as medianas ficam em `lighthouse-reports/`.
+- Na Vercel, use o preset Vite, a saída `dist` e `VITE_USE_MOCKS=true`. O arquivo `vercel.json` mantém o acesso direto às rotas.
+- No carrinho, `KURIO5` aplica desconto de 5%. Consulte [Arquitetura e cenários MSW](ARCHITECTURE.md) para reproduzir e resetar os casos de falha.
+
+[Repositório](https://github.com/Douglasjose3/frontend-challenge-main) · [Demonstração na Vercel](https://frontend-challenge-main-ashy.vercel.app)

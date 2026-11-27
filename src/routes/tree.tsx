@@ -1,4 +1,5 @@
-import { createRootRoute, createRoute, Outlet } from '@tanstack/react-router'
+import { createRootRoute, createRoute, Outlet, redirect } from '@tanstack/react-router'
+import { getSession } from '../lib/api'
 import { HomePage } from '../views/HomePage/HomePage'
 import { NftDetailsPage } from '../views/NftDetailsPage/NftDetailsPage'
 import { CartPage } from '../views/CartPage/CartPage'
@@ -17,6 +18,10 @@ const homeRoute = createRoute({
     network: typeof search.network === 'string' ? search.network : '',
     sort: typeof search.sort === 'string' ? search.sort : 'recent',
     login: search.login === true,
+    ...(typeof search.page === 'number' && Number.isSafeInteger(search.page) && search.page > 1 ? { page: search.page } : {}),
+    ...(typeof search.min === 'string' ? { min: search.min } : {}),
+    ...(typeof search.max === 'string' ? { max: search.max } : {}),
+    ...(search.resumePayment === true ? { resumePayment: true } : {}),
   }),
   component: HomePage,
 })
@@ -29,6 +34,17 @@ const loginRoute = createRoute({
 const paymentRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: '/payment',
+  beforeLoad: async () => {
+    const session = await getSession()
+    if (!session) {
+      throw redirect({
+        to: '/',
+        search: { q: '', category: '', network: '', sort: 'recent', login: true, resumePayment: true },
+        replace: true,
+      })
+    }
+    return { session }
+  },
   component: PaymentPage,
 })
 

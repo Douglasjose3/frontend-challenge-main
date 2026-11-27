@@ -10,6 +10,7 @@ export type Nft = {
   image: string
   category: string
   network: string
+  available?: boolean
   featured?: boolean
   previousPrice?: string
   tokenId?: string
@@ -24,6 +25,13 @@ export type Nft = {
 export async function getNfts(): Promise<Nft[]> {
   const { data } = await api.get<{ items: Nft[] }>('/nfts')
   return data.items
+}
+
+export type CatalogFilters = { q?: string; category?: string; network?: string; sort?: string; page?: number; min?: string; max?: string }
+
+export async function getCatalog(params: CatalogFilters, signal: AbortSignal) {
+  const { data } = await api.get<{ items: Nft[]; total: number; pages: number }>('/nfts', { params, signal })
+  return data
 }
 
 export async function getNft(id: string): Promise<Nft> {
@@ -43,6 +51,7 @@ export type CartSummary = {
   networkFee: string
   total: string
   couponCode?: string
+  quote: string
 }
 
 export async function getCart(): Promise<CartSummary> {
@@ -100,6 +109,15 @@ export async function getOrder(orderId: string): Promise<OrderReceipt> {
 
 export type MockUser = { id: string; name: string; email: string }
 export type MockSession = { user: MockUser; token: string }
+
+export async function getSession(): Promise<MockSession | null> {
+  const { data } = await api.get<MockSession | null>('/session')
+  return data
+}
+
+export async function logout(): Promise<void> {
+  await api.delete('/session')
+}
 
 export async function login(input: { email: string; password: string }): Promise<MockSession> {
   const { data } = await api.post<MockSession>('/session/login', input)
@@ -160,7 +178,7 @@ export async function createWallet(wallet: WalletInput): Promise<CollectorWallet
   return data
 }
 
-export type CreateOrderInput = { wallet: string; network: string }
+export type CreateOrderInput = { wallet: string; network: string; quote?: string }
 export type CreateOrderResult = { orderId: string; status: 'confirmed' | 'pending' | 'rejected' }
 
 export async function createOrder(input: CreateOrderInput, idempotencyKey: string): Promise<CreateOrderResult> {

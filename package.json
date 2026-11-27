@@ -8,31 +8,40 @@
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
     "typecheck": "tsc --noEmit",
-    "prepare:msw": "msw init public --save"
+    "prepare:msw": "msw init public --save",
+    "test:e2e": "playwright test",
+    "audit": "VITE_USE_MOCKS=true npm run build && node scripts/audit.mjs",
+    "lint": "eslint src e2e scripts"
   },
   "dependencies": {
+    "@mswjs/socket.io-binding": "^0.2.0",
+    "@radix-ui/react-slot": "^1.1.1",
     "@tanstack/react-query": "^5.66.0",
     "@tanstack/react-router": "^1.98.0",
     "axios": "^1.7.9",
+    "class-variance-authority": "^0.7.1",
+    "clsx": "^2.1.1",
     "lucide-react": "^0.468.0",
     "react": "^18.3.1",
     "react-dom": "^18.3.1",
     "socket.io-client": "^4.8.1",
-    "@radix-ui/react-slot": "^1.1.1",
-    "class-variance-authority": "^0.7.1",
-    "clsx": "^2.1.1",
     "tailwind-merge": "^2.6.0"
   },
   "devDependencies": {
+    "@playwright/test": "^1.65.1",
     "@types/react": "^18.3.18",
     "@types/react-dom": "^18.3.5",
+    "@typescript-eslint/parser": "^8.74.0",
     "@vitejs/plugin-react": "^4.3.4",
+    "autoprefixer": "^10.4.20",
+    "chrome-launcher": "^1.2.3",
+    "eslint": "^9.39.5",
+    "lighthouse": "^12.8.2",
     "msw": "^2.7.0",
+    "postcss": "^8.4.49",
     "tailwindcss": "^3.4.17",
     "typescript": "~5.6.2",
-    "vite": "^6.0.7",
-    "autoprefixer": "^10.4.20",
-    "postcss": "^8.4.49"
+    "vite": "^6.0.7"
   },
   "msw": {
     "workerDirectory": [

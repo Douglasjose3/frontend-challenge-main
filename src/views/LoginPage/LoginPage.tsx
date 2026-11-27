@@ -1,6 +1,6 @@
 import './LoginPage.css'
 import { useEffect, useRef, useState } from 'react'
-import { useMutation } from '@tanstack/react-query'
+import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { Navigate } from '@tanstack/react-router'
 import { Eye, EyeOff, X } from 'lucide-react'
 import { login, register } from '../../lib/api'
@@ -9,7 +9,7 @@ export function LoginPage() {
   return <Navigate to="/" search={{ q: '', category: '', network: '', sort: 'recent', login: true }} replace />
 }
 
-export function LoginDialog({ onClose }: { onClose: () => void }) {
+export function LoginDialog({ onClose, onAuthenticated }: { onClose: () => void; onAuthenticated?: () => void }) {
   const [mode, setMode] = useState<'login' | 'register'>('login')
   const [showPassword, setShowPassword] = useState(false)
   const [showConfirmPassword, setShowConfirmPassword] = useState(false)
@@ -19,14 +19,28 @@ export function LoginDialog({ onClose }: { onClose: () => void }) {
   const [name, setName] = useState('')
   const [notice, setNotice] = useState('')
   const firstField = useRef<HTMLInputElement>(null)
+  const client = useQueryClient()
+  const clearSessionQueries = async () => {
+    for (const key of ['session', 'cart', 'profile', 'wallets', 'orders', 'favorites']) {
+      await client.resetQueries({ queryKey: [key] })
+    }
+  }
   const loginMutation = useMutation({
     mutationFn: login,
-    onSuccess: ({ user }) => setNotice(`Bem-vindo, ${user.name}. Login efetuado.`),
+    onSuccess: async ({ user }) => {
+      await clearSessionQueries()
+      if (onAuthenticated) onAuthenticated()
+      else setNotice(`Bem-vindo, ${user.name}. Login efetuado.`)
+    },
     onError: () => setNotice('E-mail ou senha inválidos. Confira os dados e tente novamente.'),
   })
   const registerMutation = useMutation({
     mutationFn: register,
-    onSuccess: ({ user }) => setNotice(`Conta criada. Bem-vindo, ${user.name}.`),
+    onSuccess: async ({ user }) => {
+      await clearSessionQueries()
+      if (onAuthenticated) onAuthenticated()
+      else setNotice(`Conta criada. Bem-vindo, ${user.name}.`)
+    },
     onError: (error) => {
       const status = (error as { response?: { status?: number } }).response?.status
       setNotice(status === 409 ? 'Já existe uma conta com este e-mail.' : 'Não foi possível criar a conta. Verifique os campos e tente novamente.')
@@ -35,6 +49,9 @@ export function LoginDialog({ onClose }: { onClose: () => void }) {
 
   useEffect(() => {
     firstField.current?.focus()
+  }, [mode])
+
+  useEffect(() => {
     const handleEscape = (event: KeyboardEvent) => {
       if (event.key === 'Escape') onClose()
     }

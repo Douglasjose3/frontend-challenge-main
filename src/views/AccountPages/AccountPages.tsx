@@ -3,7 +3,7 @@ import { useState, type FormEvent, type ReactNode } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Link, useNavigate } from '@tanstack/react-router'
 import { Bell, CircleHelp, Download, Eye, EyeOff, LogIn, Heart, LogOut, Menu, Search, ShoppingCart, UserRound, Wallet as WalletIcon, X } from 'lucide-react'
-import { createWallet, getProfile, getWallets, updatePassword, updateProfile, type CollectorProfile, type CollectorWallet, type WalletInput } from '../../lib/api'
+import { createWallet, getProfile, getWallets, logout, updatePassword, updateProfile, type CollectorProfile, type CollectorWallet, type WalletInput } from '../../lib/api'
 import { Header } from '../../components/Header/Header'
 import { CartLink } from '../../components/CartLink'
 import { Button } from '../../components/ui/button'
@@ -23,7 +23,7 @@ function AccountSidebar({ active }: { active: 'profile' | 'wallets' }) {
     { name: 'Arquivos baixados', href: '#downloads', icon: Download },
     { name: 'Suporte', href: '#suporte', icon: CircleHelp },
   ]
-  return <aside className={`account-sidebar${mobileOpen ? ' sidebar-open' : ''}`}><div className="sidebar-title"><h2>Meu perfil</h2><button className="sidebar-mobile-toggle" aria-label={mobileOpen ? 'Fechar navegação' : 'Abrir navegação'} onClick={() => setMobileOpen((open) => !open)}>{mobileOpen ? <X size={17} /> : <Menu size={17} />}</button></div><nav aria-label="Área do colecionador">{items.map(({ name, href, icon: Icon, active: isActive }) => href === '/profile' || href === '/wallets' ? <Link key={name} to={href} className={isActive ? 'account-nav-active' : ''} onClick={() => setMobileOpen(false)}><Icon size={14} />{name}</Link> : <a key={name} href={href} onClick={() => setMobileOpen(false)}><Icon size={14} />{name}</a>)}</nav><button className="account-logout" onClick={() => { localStorage.removeItem('kurio-session'); window.location.assign('/') }}><LogOut size={14} />Sair</button></aside>
+  return <aside className={`account-sidebar${mobileOpen ? ' sidebar-open' : ''}`}><div className="sidebar-title"><h2>Meu perfil</h2><button className="sidebar-mobile-toggle" aria-label={mobileOpen ? 'Fechar navegação' : 'Abrir navegação'} onClick={() => setMobileOpen((open) => !open)}>{mobileOpen ? <X size={17} /> : <Menu size={17} />}</button></div><nav aria-label="Área do colecionador">{items.map(({ name, href, icon: Icon, active: isActive }) => href === '/profile' || href === '/wallets' ? <Link key={name} to={href} className={isActive ? 'account-nav-active' : ''} onClick={() => setMobileOpen(false)}><Icon size={14} />{name}</Link> : <a key={name} href={href} onClick={() => setMobileOpen(false)}><Icon size={14} />{name}</a>)}</nav><button className="account-logout" onClick={() => { void logout().then(() => window.location.assign('/')) }}><LogOut size={14} />Sair</button></aside>
 }
 
 function AccountLayout({ active, children }: { active: 'profile' | 'wallets'; children: ReactNode }) {

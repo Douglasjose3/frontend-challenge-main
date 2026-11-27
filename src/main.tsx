@@ -18,6 +18,9 @@ async function start() {
     const { worker } = await import('./mocks/browser')
     await worker.start({ onUnhandledRequest: 'bypass' })
   }
+  const { connectMarketEvents } = await import('./lib/realtime')
+  const disconnect = connectMarketEvents(queryClient)
+  import.meta.hot?.dispose(disconnect)
   ReactDOM.createRoot(document.getElementById('root')!).render(
     <React.StrictMode>
       <QueryClientProvider client={queryClient}><RouterProvider router={router} /></QueryClientProvider>

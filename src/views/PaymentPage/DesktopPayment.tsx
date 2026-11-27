@@ -17,14 +17,16 @@ type DesktopPaymentProps = {
   cart?: CartSummary
   loading: boolean
   failed: boolean
+  unavailable: boolean
   confirming: boolean
   notice: string
   onConfirm: (input: CreateOrderInput) => void
+  onResume?: () => void
   onRetry: () => void
 }
 
 export function DesktopPayment({
-  cart, loading, failed, confirming, notice, onConfirm, onRetry,
+  cart, loading, failed, unavailable, confirming, notice, onConfirm, onResume, onRetry,
 }: DesktopPaymentProps) {
   const navigate = useNavigate()
   const [wallet, setWallet] = useState('Coinbase Wallet')
@@ -32,7 +34,11 @@ export function DesktopPayment({
 
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
-    if (failed || confirming || loading || !cart?.items.length) return
+    if (onResume) {
+      onResume()
+      return
+    }
+    if (failed || confirming || unavailable || loading || !cart?.items.length) return
 
     const network = new FormData(event.currentTarget).get('network')
     if (typeof network === 'string' && network) onConfirm({ wallet, network })
@@ -172,8 +178,8 @@ export function DesktopPayment({
                 </label>
               ))}
             </fieldset>
-            <button type="submit" className="payment-submit" disabled={failed || loading || confirming || !cart?.items.length}>
-              {confirming ? 'Confirmando...' : 'Confirmar compra'}
+            <button type="submit" formNoValidate={Boolean(onResume)} className="payment-submit" disabled={confirming || (!onResume && (failed || unavailable || loading || !cart?.items.length))}>
+              {confirming ? 'Confirmando...' : onResume ? 'Retomar pagamento' : 'Confirmar compra'}
             </button>
             {notice && <p className="pay-error pay-error--submit" role="status">{notice}</p>}
           </section>

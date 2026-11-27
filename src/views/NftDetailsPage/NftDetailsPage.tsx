@@ -1,3 +1,4 @@
+import { useFavorite } from '../../lib/favorites';
 import { Header } from "../../components/Header/Header";
 import { Footer } from "../../components/Footer/Footer";
 import { SocialIcon } from "../../components/SocialLinks";
@@ -31,7 +32,7 @@ export function NftDetailsPage() {
   const queryClient = useQueryClient();
   const [quantity, setQuantity] = useState(1);
   const [edition, setEdition] = useState("1/50");
-  const [liked, setLiked] = useState(false);
+  const { liked, toggleFavorite, favoriteError } = useFavorite(nftId, () => void navigate({ to: "/login" }));
   const [activeTab, setActiveTab] = useState<"details" | "reviews">("details");
   const [zoomed, setZoomed] = useState(false);
   const [notice, setNotice] = useState("");
@@ -160,12 +161,13 @@ export function NftDetailsPage() {
             liked ? "Remover dos favoritos" : "Adicionar aos favoritos"
           }
           aria-pressed={liked}
-          onClick={() => setLiked((value) => !value)}
+          onClick={toggleFavorite}
         >
           <Heart size={17} fill={liked ? "currentColor" : "none"} />
         </button>
       </div>
       <main>
+        {favoriteError && <p role="status">{favoriteError}</p>}
         <div className="breadcrumbs wrap">
           <Link
             to="/"
@@ -298,7 +300,7 @@ export function NftDetailsPage() {
                 <button
                   className={`favorite-button${liked ? " favorited" : ""}`}
                   aria-pressed={liked}
-                  onClick={() => setLiked((value) => !value)}
+                  onClick={toggleFavorite}
                 >
                   <Heart size={16} fill={liked ? "currentColor" : "none"} />
                   {liked ? "Favoritado" : "Favoritar"}

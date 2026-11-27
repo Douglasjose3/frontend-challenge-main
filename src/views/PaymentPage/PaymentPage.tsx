@@ -1,7 +1,7 @@
 import "./PaymentPage.css";
-import { useRef, useState } from "react";
-import { useMutation, useQuery } from "@tanstack/react-query";
-import { Link, useNavigate } from "@tanstack/react-router";
+import { useEffect, useRef, useState } from "react";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { getRouteApi, Link, useNavigate } from "@tanstack/react-router";
 import { ChevronDown, ChevronLeft, CreditCard, MoreVertical, Wallet } from "lucide-react";
 import { createOrder, getCart, getWallets, type CreateOrderInput } from "../../lib/api";
 import { DesktopPayment } from "./DesktopPayment";
@@ -14,44 +14,81 @@ const walletOptions = [
   { name: "Coinbase Wallet", letter: "C", network: "Ethereum" },
 ];
 
+type OrderAttempt = { input: CreateOrderInput; key: string };
+
+const paymentRoute = getRouteApi("/payment");
+
 export function PaymentPage() {
   const navigate = useNavigate();
   const cartQuery = useQuery({ queryKey: ["cart"], queryFn: getCart });
+  const quote = cartQuery.data?.quote;
+  const previousQuote = useRef(quote);
   const walletsQuery = useQuery({ queryKey: ["wallets"], queryFn: getWallets });
   const [selectedWallet, setSelectedWallet] = useState("Coinbase Wallet");
   const [selectedAccount, setSelectedAccount] = useState("Reserva");
   const [network, setNetwork] = useState("Ethereum");
   const [notice, setNotice] = useState("");
-  const idempotencyKey = useRef(
-    localStorage.getItem("kurio-current-idempotency") ?? "",
-  );
-  if (!idempotencyKey.current) {
-    idempotencyKey.current = crypto.randomUUID();
-    localStorage.setItem("kurio-current-idempotency", idempotencyKey.current);
-  }
+  useEffect(() => {
+    if (quote && previousQuote.current && quote !== previousQuote.current) {
+      setNotice("A cotação mudou. Revise o total e a disponibilidade antes de confirmar.");
+    }
+    previousQuote.current = quote;
+  }, [quote]);
+  const queryClient = useQueryClient();
+  const { session } = paymentRoute.useRouteContext();
+  const attemptStorageKey = `kurio-payment-attempt:${session.user.id}`;
+  const attemptRef = useRef<OrderAttempt | null>(null);
+  const [attempt, setAttempt] = useState<OrderAttempt | null>(() => {
+    const stored = localStorage.getItem(attemptStorageKey);
+    return stored ? JSON.parse(stored) as OrderAttempt : null;
+  });
   const orderMutation = useMutation({
-    mutationFn: (input: CreateOrderInput) =>
-      createOrder(input, idempotencyKey.current),
+    mutationFn: ({ input, key }: OrderAttempt) => createOrder(input, key),
     onSuccess: async (result) => {
-      if (result.status === "confirmed") {
-        localStorage.removeItem("kurio-current-idempotency");
+      localStorage.removeItem(attemptStorageKey);
+      setAttempt(null);
+      if (result.status !== "rejected") {
+        await queryClient.invalidateQueries({ queryKey: ["cart"] });
         await navigate({
           to: "/orders/$orderId/confirmation",
           params: { orderId: result.orderId },
         });
-      } else
-        setNotice(
-          result.status === "pending"
-            ? "Pedido pendente. Consulte novamente em instantes."
-            : "O pagamento foi recusado. Seus itens continuam no carrinho.",
-        );
+      } else {
+        setNotice("O pagamento foi recusado. Seus itens continuam no carrinho.");
+      }
     },
-    onError: () =>
-      setNotice(
-        "Não foi possível confirmar o pagamento. Seus itens continuam no carrinho.",
-      ),
+    onError: (error) => {
+      const status = (error as { response?: { status?: number } }).response?.status;
+      if (status === 401) {
+        void navigate({
+          to: '/',
+          search: { q: '', category: '', network: '', sort: 'recent', login: true, resumePayment: true },
+        });
+        return;
+      }
+      if (status === 409) {
+        localStorage.removeItem(attemptStorageKey);
+        setAttempt(null);
+        setNotice("A cotação mudou ou a edição está indisponível. Revise o carrinho.");
+        void cartQuery.refetch();
+        return;
+      }
+      setNotice("Não foi possível confirmar o resultado. Retome a mesma tentativa para consultar o pedido.");
+    },
+    onSettled: () => { attemptRef.current = null; },
   });
+
+  function confirmOrder(input: CreateOrderInput) {
+    if (attemptRef.current || (!attempt && (!quote || unavailable))) return;
+    const nextAttempt = attempt ?? { key: crypto.randomUUID(), input: { ...input, quote } };
+    localStorage.setItem(attemptStorageKey, JSON.stringify(nextAttempt));
+    attemptRef.current = nextAttempt;
+    setAttempt(nextAttempt);
+    setNotice("");
+    orderMutation.mutate(nextAttempt);
+  }
   const cart = cartQuery.data;
+  const unavailable = cart?.items.some(({ nft }) => nft.available === false) ?? false;
   const savedWallets = walletsQuery.data ?? [];
 
   return (
@@ -60,12 +97,11 @@ export function PaymentPage() {
         cart={cart}
         loading={cartQuery.isLoading}
         failed={cartQuery.isError}
+        unavailable={unavailable}
         confirming={orderMutation.isPending}
-        notice={notice}
-        onConfirm={(input) => {
-          setNotice("");
-          orderMutation.mutate(input);
-        }}
+        notice={unavailable ? "Uma edição do carrinho está indisponível." : notice}
+        onConfirm={confirmOrder}
+        onResume={attempt ? () => confirmOrder(attempt.input) : undefined}
         onRetry={() => void cartQuery.refetch()}
       />
       <div className="payment-mobile">
@@ -202,9 +238,9 @@ export function PaymentPage() {
                 <ChevronDown size={14} />
               </label>
             </section>
-            {notice && (
+            {(notice || unavailable) && (
               <p className="payment-notice" role="status">
-                {notice}
+                {unavailable ? "Uma edição do carrinho está indisponível." : notice}
               </p>
             )}
           </div>
@@ -248,16 +284,13 @@ export function PaymentPage() {
             <Button
               className="checkout-button confirm-payment"
               disabled={
-                !cart?.items.length ||
+                (!attempt && (!cart?.items.length || unavailable)) ||
                 orderMutation.isPending ||
                 cartQuery.isLoading
               }
-              onClick={() => {
-                setNotice("");
-                orderMutation.mutate({ wallet: selectedWallet, network });
-              }}
+              onClick={() => confirmOrder({ wallet: selectedWallet, network })}
             >
-              {orderMutation.isPending ? "Confirmando..." : "Confirmar compra"}
+              {orderMutation.isPending ? "Confirmando..." : attempt ? "Retomar pagamento" : "Confirmar compra"}
             </Button>
             <p className="payment-disclaimer">
               Ao confirmar, você autoriza a transação simulada na rede
