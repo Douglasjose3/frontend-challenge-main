@@ -450,6 +450,11 @@
     padding-inline-end: 12px;
   }
 
+  .cart-product .catalog-artwork {
+    display: block;
+    flex: none;
+  }
+
   .cart-product img {
     width: 70px;
     height: 70px;

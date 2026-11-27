@@ -47,3 +47,16 @@ test('paginação do catálogo é restaurada pela URL', async ({ page }) => {
   await page.goBack()
   await expect(page.getByRole('button', { name: 'Próxima página' })).toBeEnabled()
 })
+
+test('miniaturas e nomes das linhas do carrinho se alinham no desktop', async ({ page }, testInfo) => {
+  test.skip(testInfo.project.name !== 'desktop')
+  await page.goto('/cart')
+  const rows = page.locator('.cart-line')
+  await expect(rows).toHaveCount(3)
+  const columns = await rows.evaluateAll((items) => items.map((item) => ({
+    image: item.querySelector('img')?.getBoundingClientRect().left,
+    name: item.querySelector('.cart-product strong')?.getBoundingClientRect().left,
+  })))
+  expect(columns[0]).toEqual({ image: expect.any(Number), name: expect.any(Number) })
+  expect(columns).toEqual(Array(3).fill(columns[0]))
+})
