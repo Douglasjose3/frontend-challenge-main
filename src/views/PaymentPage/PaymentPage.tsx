@@ -2,7 +2,7 @@ import "./PaymentPage.css";
 import { useRef, useState } from "react";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { Link, useNavigate } from "@tanstack/react-router";
-import { ArrowLeft, ChevronDown, CreditCard, MoreVertical } from "lucide-react";
+import { ChevronDown, ChevronLeft, CreditCard, MoreVertical, Wallet } from "lucide-react";
 import { createOrder, getCart, getWallets, type CreateOrderInput } from "../../lib/api";
 import { DesktopPayment } from "./DesktopPayment";
 import { MobileBottomNav } from "../../components/MobileBottomNav";
@@ -72,8 +72,8 @@ export function PaymentPage() {
         <main className="payment-layout wrap">
           <div className="payment-main">
             <div className="payment-heading">
-              <Link to="/cart" className="payment-back-inline">
-                <ArrowLeft size={15} />
+              <Link to="/cart" className="payment-back-inline" aria-label="Voltar ao carrinho">
+                <ChevronLeft size={18} />
               </Link>
               <div>
                 <h1>Pagamento com carteira</h1>
@@ -112,8 +112,9 @@ export function PaymentPage() {
                       <span>
                         <strong>{item.alias}</strong>
                         <small>
-                          {item.address.slice(0, 8)}…{item.address.slice(-4)} ·{" "}
-                          {item.network}
+                          {item.ensName || `${item.address.slice(0, 6)}…${item.address.slice(-4)}`}
+                          <br />
+                          Rede {item.network}
                         </small>
                       </span>
                       <MoreVertical size={15} />
@@ -171,7 +172,9 @@ export function PaymentPage() {
                     className={`wallet-provider${selectedWallet === option.name ? " wallet-provider-active" : ""}`}
                     key={option.name}
                   >
-                    <span className="provider-mark">{option.letter}</span>
+                    <span className="provider-mark" aria-hidden="true">
+                      {option.name === "Coinbase Wallet" ? <Wallet size={20} /> : option.letter}
+                    </span>
                     <span>{option.name}</span>
                     <input
                       type="radio"

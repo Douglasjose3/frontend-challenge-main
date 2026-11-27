@@ -19,7 +19,7 @@ import {
   X,
   ZoomIn,
 } from "lucide-react";
-import { addCartItem, getNft, getNfts } from "../../lib/api";
+import { addCartItem, getCart, getNft, getNfts } from "../../lib/api";
 import { Button } from "../../components/ui/button";
 import { MobileBottomNav } from "../../components/MobileBottomNav";
 
@@ -49,6 +49,8 @@ export function NftDetailsPage() {
     queryKey: ["nfts"],
     queryFn: getNfts,
   });
+  const { data: cart } = useQuery({ queryKey: ["cart"], queryFn: getCart });
+  const cartCount = cart?.items.reduce((total, line) => total + line.quantity, 0) ?? 0;
   const addToCart = useMutation({
     mutationFn: () => addCartItem({ nftId, quantity }),
     onSuccess: () => {
@@ -124,7 +126,7 @@ export function NftDetailsPage() {
     nft.description ??
     `${nft.name} é uma obra digital colecionável da coleção ${collection}. Cada atributo fica armazenado nos metadados do token e verificado na rede. Esta peça foi criada para colecionadores que valorizam arte digital, raridade e procedência.`;
 
-  const mobileDescription = nft.detailsDescription?.[0].match(/^.+?\.(?=\s|$)/)?.[0] ?? fullDescription;
+  const mobileDescription = nft.detailsDescription?.[0].match(/^.+?\.(?=\s|$)/)?.[0] ?? fullDescription.match(/^.+?\.(?=\s|$)/)?.[0] ?? fullDescription;
 
   return (
     <div className="site-shell detail-shell">
@@ -301,17 +303,15 @@ export function NftDetailsPage() {
                   <Heart size={16} fill={liked ? "currentColor" : "none"} />
                   {liked ? "Favoritado" : "Favoritar"}
                 </button>
-                <button
-                  className="detail-cart-icon"
-                  aria-label="Adicionar ao carrinho"
-                  onClick={() => addToCart.mutate()}
-                >
+                <Link to="/cart" className="detail-cart-icon" aria-label={`Carrinho, ${cartCount} ${cartCount === 1 ? "item" : "itens"}`}>
                   <ShoppingCart
                     size={16}
                     fill="currentColor"
                     strokeWidth={2.5}
+                    aria-hidden="true"
                   />
-                </button>
+                  <span className="cart-count" aria-hidden="true">{cartCount}</span>
+                </Link>
               </div>
             </div>
             {notice && (

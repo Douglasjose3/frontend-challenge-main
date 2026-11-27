@@ -3,10 +3,17 @@ import './CartPage.css'
 import { useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Link, useNavigate } from '@tanstack/react-router'
-import { ArrowLeft, ArrowRight, ChevronDown, Minus, Plus, ShoppingCart, Trash2 } from 'lucide-react'
+import { ArrowRight, ChevronDown, ChevronLeft, Minus, Plus, ShoppingCart, Trash2 } from 'lucide-react'
 import { applyCartCoupon, getCart, getNfts, multiplyEth, removeCartItem, updateCartQuantity } from '../../lib/api'
 import { Header } from '../../components/Header/Header'
 import { MobileBottomNav } from '../../components/MobileBottomNav'
+
+const exampleEditions: Record<string, string> = {
+  'emerald-ape-042': '1/50',
+  'violet-nomad-314': '1/1',
+  'ivory-baron-088': '1/10',
+  'golden-beat-207': '1/50',
+}
 
 const recommendedIds = [
   'cosmic-bloom-118',
@@ -50,13 +57,13 @@ export function CartPage() {
           })
         }}
       />
-      <div className="cart-mobile-heading"><Link to="/" search={{ q: '', category: '', network: '', sort: 'recent', login: false }} aria-label="Voltar ao mercado"><ArrowLeft size={17} /></Link><h1>Carrinho de NFTs</h1><span /></div>
+      <div className="cart-mobile-heading"><Link to="/" search={{ q: '', category: '', network: '', sort: 'recent', login: false }} aria-label="Voltar ao mercado"><ChevronLeft size={18} /></Link><h1>Carrinho de NFTs</h1><span /></div>
       <main>
         <div className="breadcrumbs wrap"><Link to="/" search={{ q: '', category: '', network: '', sort: 'recent', login: false }}>Início</Link><span>/</span><a href="/#mercado">Mercado</a><span>/</span><span>Carrinho</span></div>
         <section className="cart-layout wrap">
           <div className="cart-items-column">
             <div className="cart-table-head"><span>NFTs</span><span>Preço</span><span>Edições</span><span>Total</span><span aria-label="Ações" /></div>
-            {cartQuery.isLoading ? <div className="cart-skeleton-list" aria-busy="true">{[0, 1, 2].map((item) => <div className="cart-skeleton shimmer" key={item} />)}</div> : cartQuery.isError ? <div className="cart-feedback"><h2>Não foi possível carregar o carrinho</h2><p>Tente novamente em instantes.</p><button className="small-button" onClick={() => void cartQuery.refetch()}>Tentar novamente</button></div> : cart?.items.length ? <div className="cart-lines">{cart.items.map(({ nft, quantity }) => <article className="cart-line" key={nft.id}><Link to="/nft/$nftId" params={{ nftId: nft.id }} className="cart-product"><img src={nft.image} alt={`Arte digital ${nft.name}`} /><span><strong>{nft.name}</strong><small className="cart-token">ID do token: #{nft.tokenId ?? nft.id.split('-').pop()}</small><small className="cart-edition">Edição: 1/50</small></span></Link><span className="cart-unit-price">{nft.price} ETH</span><div className="cart-quantity"><button aria-label={`Diminuir ${nft.name}`} disabled={quantity <= 1 || quantityMutation.isPending} onClick={() => quantityMutation.mutate({ nftId: nft.id, quantity: quantity - 1 })}><Minus size={13} /></button><output aria-live="polite">{quantity}</output><button aria-label={`Aumentar ${nft.name}`} disabled={quantity >= 20 || quantityMutation.isPending} onClick={() => quantityMutation.mutate({ nftId: nft.id, quantity: quantity + 1 })}><Plus size={13} /></button></div><strong className="cart-line-total">{multiplyEth(nft.price, quantity)} ETH</strong><button className="remove-line" aria-label={`Remover ${nft.name} do carrinho`} disabled={removeMutation.isPending} onClick={() => removeMutation.mutate(nft.id)}><Trash2 size={16} /></button></article>)}</div> : <div className="cart-empty"><ShoppingCart size={28} /><h2>Seu carrinho está vazio</h2><p>Explore o mercado e encontre sua próxima peça favorita.</p><Link to="/" search={{ q: '', category: '', network: '', sort: 'recent', login: false }} className="primary-button">Explorar NFTs <ArrowRight size={14} /></Link></div>}
+            {cartQuery.isLoading ? <div className="cart-skeleton-list" aria-busy="true">{[0, 1, 2].map((item) => <div className="cart-skeleton shimmer" key={item} />)}</div> : cartQuery.isError ? <div className="cart-feedback"><h2>Não foi possível carregar o carrinho</h2><p>Tente novamente em instantes.</p><button className="small-button" onClick={() => void cartQuery.refetch()}>Tentar novamente</button></div> : cart?.items.length ? <div className="cart-lines">{cart.items.map(({ nft, quantity }) => <article className="cart-line" key={nft.id}><Link to="/nft/$nftId" params={{ nftId: nft.id }} className="cart-product"><picture className="catalog-artwork">{recommendedIds.includes(nft.id) && <source media="(max-width: 700px)" srcSet={`/images/cart-recommendations/${nft.id}.png`} />}<img src={nft.image} alt={`Arte digital ${nft.name}`} /></picture><span><strong>{nft.name}</strong><small className="cart-token">ID do token: #{nft.tokenId ?? nft.id.split('-').pop()}</small><small className="cart-edition">Edição: {exampleEditions[nft.id] ?? nft.editionOptions?.[0] ?? '1/50'}</small></span></Link><span className="cart-unit-price">{nft.price} ETH</span><div className="cart-quantity"><button aria-label={`Diminuir ${nft.name}`} disabled={quantity <= 1 || quantityMutation.isPending} onClick={() => quantityMutation.mutate({ nftId: nft.id, quantity: quantity - 1 })}><Minus size={13} /></button><output aria-live="polite">{quantity}</output><button aria-label={`Aumentar ${nft.name}`} disabled={quantity >= 20 || quantityMutation.isPending} onClick={() => quantityMutation.mutate({ nftId: nft.id, quantity: quantity + 1 })}><Plus size={13} /></button></div><strong className="cart-line-total">{multiplyEth(nft.price, quantity)} ETH</strong><button className="remove-line" aria-label={`Remover ${nft.name} do carrinho`} disabled={removeMutation.isPending} onClick={() => removeMutation.mutate(nft.id)}><Trash2 size={16} /></button></article>)}</div> : <div className="cart-empty"><ShoppingCart size={28} /><h2>Seu carrinho está vazio</h2><p>Explore o mercado e encontre sua próxima peça favorita.</p><Link to="/" search={{ q: '', category: '', network: '', sort: 'recent', login: false }} className="primary-button">Explorar NFTs <ArrowRight size={14} /></Link></div>}
           </div>
 
           <aside className="cart-summary" aria-label="Resumo da carteira"><h2>Resumo da carteira</h2><form className="coupon-form" onSubmit={(event) => { event.preventDefault(); setCouponMessage(''); couponMutation.mutate(coupon) }}><label htmlFor="coupon-code">Código promocional</label><div><input id="coupon-code" value={coupon} onChange={(event) => setCoupon(event.target.value)} placeholder="Digite o código promocional..." /><button type="submit" disabled={couponMutation.isPending || !coupon.trim()}>{couponMutation.isPending ? 'Aplicando...' : 'Aplicar'}</button></div>{couponMessage && <p className={couponMutation.isError ? 'coupon-error' : 'coupon-success'} role="status">{couponMessage}</p>}</form>
