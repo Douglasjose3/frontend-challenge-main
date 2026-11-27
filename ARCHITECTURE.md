@@ -22,6 +22,7 @@ Em uma página da demonstração, use `POST /api/demo/scenario` com JSON para re
 - `{"order":"rejected"}` recusa a próxima tentativa criada enquanto o cenário estiver ativo.
 - `{"order":"lost-response"}` confirma e persiste o pedido, depois devolve um erro de rede.
 - `{"order":"pending"}` cria um pedido pendente. Use `{"disconnect":true,"resolve":{"id":"<id do pedido>","status":"confirmed"}}` para interromper a conexão, atualizar o pedido e exercitar a reconciliação.
+- `{"catalogDelayMs":1500}` adiciona 1,5 segundo às consultas de catálogo e detalhe. Use zero para restaurar a latência padrão.
 - `{"reset":true}` limpa o estado Kurio da origem. Recarregue a página para reiniciar a interface.
 
 `npm run test:e2e` executa os fluxos em Chromium desktop e mobile. Execute `npx playwright install chromium` para preparar o navegador ou use `PLAYWRIGHT_CHANNEL=chrome npm run test:e2e` com o Chrome instalado.
@@ -32,11 +33,11 @@ Lighthouse 12.8.2, Chrome Headless 158, Node 22.3.0 e macOS (Darwin 27.2.0). A a
 
 | Página e perfil | Performance | Acessibilidade | Boas práticas | SEO | LCP | CLS | TBT |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| Início mobile | 86 | 100 | 100 | 100 | 3,89 s | 0 | 20 ms |
-| Início desktop | 100 | 100 | 100 | 100 | 0,80 s | 0 | 0 ms |
-| Detalhe mobile | 88 | 100 | 100 | 100 | 3,64 s | 0,022 | 0 ms |
-| Detalhe desktop | 100 | 96 | 100 | 100 | 0,79 s | 0 | 0 ms |
+| Início mobile | 92 | 100 | 100 | 100 | 2,96 s | 0 | 4,5 ms |
+| Início desktop | 100 | 100 | 100 | 100 | 0,57 s | 0 | 0 ms |
+| Detalhe mobile | 92 | 100 | 100 | 100 | 2,86 s | 0,022 | 0 ms |
+| Detalhe desktop | 100 | 96 | 100 | 100 | 0,61 s | 0 | 0 ms |
 
-O LCP é o principal fator abaixo da meta de performance no mobile. Os relatórios mostram atraso de renderização da imagem do catálogo no Início e atraso até o início do carregamento da imagem principal no Detalhe.
+A arte em destaque usa WebP (17 KB) e é carregada com prioridade. As telas de carrinho, pagamento, confirmação e conta são carregadas sob demanda. As duas páginas atingiram as metas em todos os perfis auditados.
 
 As baselines visuais usam Chromium no macOS. Os recortes locais em `public/images` preservam as referências disponíveis, com diferenças em relação aos arquivos originais do Figma. A suíte cobre os principais fluxos de compra, a recuperação de pedidos, o isolamento entre contas, favoritos e paginação. O checklist completo de cenários e acessibilidade do enunciado ainda excede a cobertura automatizada.
